@@ -14,17 +14,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 import com.mzarmehi.neumorphcalculator.ui.CalculatorState
 import com.mzarmehi.neumorphcalculator.ui.components.NeumorphicKey
 @Composable fun CalculatorScreen(state: CalculatorState, onPress: (String) -> Unit, modifier: Modifier = Modifier) {
     val haptic = LocalHapticFeedback.current
     Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Column { Text("NEUMORPH", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, letterSpacing = 2.sp); Text("Calculator", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
+            Text("Calculator", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 AssistChip(onClick = { onPress("SCI") }, label = { Text(if (state.scientific) "Scientific" else "Basic") })
                 AssistChip(onClick = { onPress("DEG") }, label = { Text(if (state.degrees) "DEG" else "RAD") })
             }
+        }
+        state.memory?.let { memory ->
+            Text(
+                "Memory: ${DecimalFormat("0.##########", DecimalFormatSymbols(Locale.US)).format(memory)}",
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.End,
+                style = MaterialTheme.typography.labelMedium
+            )
         }
         Column(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.Bottom) {
             Text(state.expression.ifEmpty { " " }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 25.sp, textAlign = TextAlign.End, maxLines = 2)
