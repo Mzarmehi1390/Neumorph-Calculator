@@ -8,7 +8,7 @@ import org.junit.Test
 class UnitConverterTest {
     @Test fun lengthConversionUsesExactMetricFactors() {
         assertEquals(1500.0, UnitConverter.convert(1.5, "Length", "Kilometre", "Metre"), 1e-9)
-        assertEquals(2.54, UnitConverter.convert(1.0, "Length", "Inch", "سانتی‌Metre"), 1e-9)
+        assertEquals(2.54, UnitConverter.convert(1.0, "Length", "Inch", "Centimetre"), 1e-9)
     }
 
     @Test fun massConversionUsesExactPoundFactor() {
@@ -20,15 +20,15 @@ class UnitConverterTest {
     }
 
     @Test fun volumeConversionUsesLitresAsBase() {
-        assertEquals(2500.0, UnitConverter.convert(2.5, "Volume", "Litre", "میلی‌Litre"), 1e-9)
+        assertEquals(2500.0, UnitConverter.convert(2.5, "Volume", "Litre", "Millilitre"), 1e-9)
     }
 
     @Test fun areaConversionSupportsHectares() {
-        assertEquals(10000.0, UnitConverter.convert(1.0, "Area", "Hectare", "Metre مربع"), 1e-9)
+        assertEquals(10000.0, UnitConverter.convert(1.0, "Area", "Hectare", "Square metre"), 1e-9)
     }
 
     @Test fun speedConversionSupportsKilometresPerHour() {
-        assertEquals(10.0, UnitConverter.convert(36.0, "Speed", "Kilometre بر ساعت", "Metre بر Second"), 1e-9)
+        assertEquals(10.0, UnitConverter.convert(36.0, "Speed", "Kilometre per hour", "Metre per second"), 1e-9)
     }
 
     @Test fun temperatureConversionUsesAffineFormulaInBothDirections() {
@@ -47,7 +47,7 @@ class UnitConverterTest {
             UnitConverter.convert(1.0, "Unknown", "Metre", "Kilometre")
         }
         assertThrows(IllegalArgumentException::class.java) {
-            UnitConverter.convert(1.0, "Length", "Metre ناشناخته", "Kilometre")
+            UnitConverter.convert(1.0, "Length", "Unknown metre", "Kilometre")
         }
     }
 
