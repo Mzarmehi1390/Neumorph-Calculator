@@ -11,7 +11,7 @@ class ExpressionEvaluator {
         val parser = Parser(normalized, degrees)
         val result = parser.expression()
         parser.expectEnd()
-        if (!result.isFinite()) throw ArithmeticException("نتیجه خارج از محدوده است")
+        if (!result.isFinite()) throw ArithmeticException("Result is out of range")
         return if (result == 0.0) 0.0 else result
     }
 
@@ -50,7 +50,7 @@ class ExpressionEvaluator {
                     take('*') -> value * unary()
                     take('/') -> {
                         val divisor = unary()
-                        if (divisor == 0.0) throw ArithmeticException("تقسیم بر صفر مجاز نیست")
+                        if (divisor == 0.0) throw ArithmeticException("Division by zero")
                         value / divisor
                     }
                     startsImplicitFactor() -> value * unary()
@@ -87,21 +87,21 @@ class ExpressionEvaluator {
             if (take('(')) {
                 val value = expression()
                 skip()
-                if (!take(')')) fail("پرانتز بسته نشده است")
+                if (!take(')')) fail("Missing closing parenthesis")
                 return value
             }
             if (i < input.length && (input[i].isDigit() || input[i] == '.')) return number()
 
             val name = identifier()
-            if (name.isEmpty()) fail("عبارت نامعتبر است")
+            if (name.isEmpty()) fail("Invalid expression")
             if (name == "pi") return Math.PI
             if (name == "e") return Math.E
 
             skip()
-            if (!take('(')) fail("بعد از تابع باید پرانتز بیاید")
+            if (!take('(')) fail("Expected an opening parenthesis after function")
             val argument = expression()
             skip()
-            if (!take(')')) fail("پرانتز بسته نشده است")
+            if (!take(')')) fail("Missing closing parenthesis")
 
             val radians = if (degrees) Math.toRadians(argument) else argument
             return when (name) {
@@ -118,14 +118,14 @@ class ExpressionEvaluator {
                 "floor" -> floor(argument)
                 "ceil" -> ceil(argument)
                 "round" -> round(argument)
-                else -> fail("تابع ناشناخته: $name")
+                else -> fail("Unknown function: $name")
             }
         }
 
         private fun tangent(radians: Double): Double {
             val cosine = cos(radians)
             if (abs(cosine) < 1e-12) {
-                throw ArithmeticException("تانژانت در این زاویه تعریف نشده است")
+                throw ArithmeticException("Tangent is undefined at this angle")
             }
             return sin(radians) / cosine
         }
@@ -143,7 +143,7 @@ class ExpressionEvaluator {
             var dots = 0
             while (i < input.length && (input[i].isDigit() || input[i] == '.')) {
                 if (input[i] == '.') dots++
-                if (dots > 1) fail("عدد نامعتبر است")
+                if (dots > 1) fail("Invalid number")
                 i++
             }
 
@@ -164,7 +164,7 @@ class ExpressionEvaluator {
                 i = if (exponentIndex > exponentDigitsStart) exponentIndex else marker
             }
 
-            return input.substring(start, i).toDoubleOrNull() ?: fail("عدد نامعتبر است")
+            return input.substring(start, i).toDoubleOrNull() ?: fail("Invalid number")
         }
 
         private fun identifier(): String {
@@ -175,7 +175,7 @@ class ExpressionEvaluator {
 
         fun expectEnd() {
             skip()
-            if (i != input.length) fail("بخش اضافی در عبارت وجود دارد")
+            if (i != input.length) fail("Unexpected trailing input")
         }
 
         private fun skip() {
