@@ -4,22 +4,29 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,13 +36,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mzarmehi.neumorphcalculator.core.UnitConverter
+import com.mzarmehi.neumorphcalculator.ui.components.PageHeader
+import com.mzarmehi.neumorphcalculator.ui.theme.LocalCalcPalette
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 
 @Composable
-fun ConverterScreen(modifier: Modifier = Modifier) {
+fun ConverterScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalCalcPalette.current
     val categories = UnitConverter.categories
     var category by remember { mutableStateOf(categories.first()) }
     var amount by remember { mutableStateOf("1") }
@@ -57,49 +71,72 @@ fun ConverterScreen(modifier: Modifier = Modifier) {
         ?.let { value -> runCatching { UnitConverter.convert(value, category, from, to) }.getOrNull() }
 
     Column(
-        modifier = modifier.fillMaxSize().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .navigationBarsPadding()
     ) {
-        Text("Unit converter", style = MaterialTheme.typography.headlineSmall)
-        Text("Category", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        PageHeader(title = "Unit converter", onBack = onBack)
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            categories.forEach { item ->
-                FilterChip(
-                    selected = category == item,
-                    onClick = { category = item },
-                    label = { Text(item) }
-                )
-            }
-        }
-
-        OutlinedTextField(
-            value = amount,
-            onValueChange = { amount = it },
-            label = { Text("Amount") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-        UnitDropdown("From", from, units) { from = it }
-        UnitDropdown("To", to, units) { to = it }
-
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Result", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    result?.let { formatter.format(it) } ?: "—",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                if (amount.isNotBlank() && result == null) {
-                    Text(
-                        "Enter a valid value within the supported range.",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+            Text("Category", color = palette.muted, fontSize = 12.sp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                categories.forEach { item ->
+                    FilterChip(
+                        selected = category == item,
+                        onClick = { category = item },
+                        label = { Text(item) }
                     )
+                }
+            }
+
+            OutlinedTextField(
+                value = amount,
+                onValueChange = { amount = it },
+                label = { Text("Amount") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            UnitDropdown("From", from, units) { from = it }
+            UnitDropdown("To", to, units) { to = it }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                color = palette.keyTop
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text("Result", color = palette.muted, fontSize = 12.sp)
+                    Text(
+                        text = result?.let { formatter.format(it) } ?: "—",
+                        color = palette.accent,
+                        fontSize = 34.sp
+                    )
+                    if (amount.isNotBlank() && result == null) {
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "Enter a valid value within the supported range.",
+                            color = palette.danger,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
             }
         }
@@ -125,6 +162,7 @@ private fun UnitDropdown(
             readOnly = true,
             label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            shape = RoundedCornerShape(18.dp),
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()

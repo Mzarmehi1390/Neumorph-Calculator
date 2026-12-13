@@ -3,6 +3,7 @@ package com.mzarmehi.neumorphcalculator.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.mzarmehi.neumorphcalculator.core.ExpressionEvaluator
+import com.mzarmehi.neumorphcalculator.core.Parentheses
 import com.mzarmehi.neumorphcalculator.data.HistoryEntry
 import com.mzarmehi.neumorphcalculator.data.HistoryStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,7 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
         when (key) {
             "AC" -> update("", null)
             "DEL" -> update(s.expression.dropLast(1), null)
+            "PAREN" -> append(Parentheses.nextToken(s.expression))
             "=" -> calculate()
             "SCI" -> _state.value = s.copy(scientific = !s.scientific)
             "DEG" -> _state.value = s.copy(degrees = !s.degrees)

@@ -15,7 +15,8 @@ Native Android calculator built with Kotlin and Jetpack Compose.
 - Unit conversion: length, mass, time and volume
 - Memory actions (M+, MR, MC), answer reuse and haptic feedback
 - Automatic light/dark theme following Android system appearance
-- Persian-first interface and RTL layout support
+- English, left-to-right interface
+- Samsung One UI-style compact calculator: circular raised keys, teal accent, toolbar glyphs and a scientific panel that hosts memory and DEG/RAD controls
 
 ## Stack
 Kotlin, Android Gradle Plugin 9.5.0, Jetpack Compose BOM 2026.12.00, Material 3, MVVM-style state holder, isolated expression evaluator, Gradle Kotlin DSL and JUnit.
