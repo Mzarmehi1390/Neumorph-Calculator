@@ -41,9 +41,9 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
             "=" -> calculate()
             "SCI" -> _state.value = s.copy(scientific = !s.scientific)
             "DEG" -> _state.value = s.copy(degrees = !s.degrees)
-            "ANS" -> append(s.preview.takeIf { it != "0" } ?: "")
+            "ANS" -> appendStoredValue(s.preview.takeIf { it != "0" } ?: "")
             "M+" -> rememberCurrentResult()
-            "MR" -> append(s.memory?.let(::format).orEmpty())
+            "MR" -> appendStoredValue(s.memory?.let(::format).orEmpty())
             "MC" -> {
                 store.writeMemory(null)
                 _state.value = s.copy(memory = null)
@@ -59,6 +59,15 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
         if (!value.isFinite()) return
         store.writeMemory(value)
         _state.value = s.copy(memory = value, error = null)
+    }
+
+    private fun appendStoredValue(value: String) {
+        if (value.isEmpty()) return
+        val expression = _state.value.expression
+        val last = expression.lastOrNull()
+        val needsMultiplication = last != null &&
+            (last.isDigit() || last == ')' || last == '%' || last == 'i' || last == 'e')
+        append(if (needsMultiplication) "*$value" else value)
     }
 
     private fun append(value: String) {
