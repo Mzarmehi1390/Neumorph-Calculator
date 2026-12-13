@@ -2,7 +2,8 @@ package com.mzarmehi.neumorphcalculator.core
 import kotlin.math.*
 class ExpressionEvaluator {
     fun evaluate(source: String, degrees: Boolean = true): Double {
-        val parser = Parser(source.replace("×", "*").replace("÷", "/"), degrees)
+        val normalized = source.replace("×", "*").replace("÷", "/").replace("−", "-")
+        val parser = Parser(normalized, degrees)
         val result = parser.expression()
         parser.expectEnd()
         if (!result.isFinite()) throw ArithmeticException("نتیجه خارج از محدوده است")
