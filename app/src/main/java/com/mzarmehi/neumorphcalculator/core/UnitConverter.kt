@@ -45,7 +45,7 @@ object UnitConverter {
             UnitDefinition("Cubic metre", 1_000.0),
             UnitDefinition("Litre", 1.0),
             UnitDefinition("Millilitre", 0.001),
-            UnitDefinition("سانتی‌Cubic metre", 0.001),
+            UnitDefinition("Cubic centimetre", 0.001),
             UnitDefinition("US gallon", 3.785411784),
             UnitDefinition("US fluid ounce", 0.0295735295625)
         ),
@@ -90,7 +90,7 @@ object UnitConverter {
             ?: throw IllegalArgumentException("Invalid category")
 
     fun convert(value: Double, category: String, from: String, to: String): Double {
-        require(value.isFinite()) { "مقدار باید عددی مTonneاهی باشد" }
+        require(value.isFinite()) { "Value must be finite" }
         val units = definitions[category]
             ?: throw IllegalArgumentException("Invalid category")
         val source = units.firstOrNull { it.label == from }
@@ -100,7 +100,7 @@ object UnitConverter {
 
         val baseValue = value * source.factorToBase + source.offsetToBase
         if (category == "Temperature" && baseValue < -273.15) {
-            throw IllegalArgumentException("Temperature نمی‌تواند کMetre از صفر مطلق باشد")
+            throw IllegalArgumentException("Temperature cannot be below absolute zero")
         }
         val result = (baseValue - target.offsetToBase) / target.factorToBase
         if (!result.isFinite()) throw ArithmeticException("Conversion result is out of range")
