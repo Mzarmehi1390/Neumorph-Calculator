@@ -1,8 +1,10 @@
 package com.mzarmehi.neumorphcalculator.ui.components
 
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -21,6 +23,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -42,30 +45,52 @@ fun GlyphButton(
     val palette = LocalCalcPalette.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.88f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "glyph-button-scale"
-    )
-    val halo by animateFloatAsState(
+    val press by animateFloatAsState(
         targetValue = if (pressed) 1f else 0f,
-        label = "glyph-button-halo"
+        animationSpec = if (pressed) {
+            tween(durationMillis = 60, easing = LinearOutSlowInEasing)
+        } else {
+            spring(
+                dampingRatio = 0.86f,
+                stiffness = 3200f,
+                visibilityThreshold = 0.001f
+            )
+        },
+        label = "glyph-button-press"
     )
     Box(
         modifier = modifier
             .size(40.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                scaleX = 1f + 0.015f * press
+                scaleY = 1f - 0.05f * press
             }
             .drawBehind {
-                if (halo > 0.01f) {
+                val radius = size.minDimension / 2f - 1.dp.toPx()
+                val spread = (3.2f - 1.7f * press).dp.toPx()
+                val offset = (2.2f - 1.2f * press).dp.toPx()
+                softCircle(
+                    center = center + Offset(-offset, -offset),
+                    radius = radius,
+                    spread = spread,
+                    color = palette.highlight.copy(alpha = 0.55f - 0.25f * press)
+                )
+                softCircle(
+                    center = center + Offset(offset, offset),
+                    radius = radius,
+                    spread = spread,
+                    color = palette.shadow.copy(alpha = 0.38f - 0.14f * press)
+                )
+                drawCircle(
+                    brush = Brush.verticalGradient(
+                        listOf(palette.keyTop, palette.keyBottom)
+                    ),
+                    radius = radius
+                )
+                if (press > 0.01f) {
                     drawCircle(
-                        color = palette.accent.copy(alpha = 0.14f * halo),
-                        radius = size.minDimension / 2f
+                        color = palette.accent.copy(alpha = 0.16f * press),
+                        radius = radius
                     )
                 }
             }

@@ -126,7 +126,7 @@ fun ConverterScreen(
                     Text("Result", color = palette.muted, fontSize = 12.sp)
                     Text(
                         text = result?.let { formatter.format(it) } ?: "—",
-                        color = palette.accent,
+                        color = palette.accentInk,
                         fontSize = 34.sp
                     )
                     if (amount.isNotBlank() && result == null) {

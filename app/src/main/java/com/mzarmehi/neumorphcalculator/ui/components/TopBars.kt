@@ -44,7 +44,7 @@ fun CalculatorTopBar(
             GlyphButton("Scientific mode", onToggleScientific) {
                 Text(
                     "√x",
-                    color = if (scientific) palette.accent else palette.text,
+                    color = if (scientific) palette.accentInk else palette.text,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )

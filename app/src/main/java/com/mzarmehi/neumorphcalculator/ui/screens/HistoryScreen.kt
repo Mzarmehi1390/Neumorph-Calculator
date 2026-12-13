@@ -54,7 +54,7 @@ fun HistoryScreen(
                     modifier = Modifier
                         .clickable(enabled = history.isNotEmpty(), onClick = onClear)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
-                    color = if (history.isEmpty()) palette.muted else palette.accent,
+                    color = if (history.isEmpty()) palette.muted else palette.accentInk,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )

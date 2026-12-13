@@ -179,7 +179,7 @@ private fun DisplayArea(
             Text(
                 text = "M  $memoryText",
                 modifier = Modifier.fillMaxWidth(),
-                color = palette.accent,
+                color = palette.accentInk,
                 fontSize = 12.sp,
                 textAlign = TextAlign.End,
                 maxLines = 1,

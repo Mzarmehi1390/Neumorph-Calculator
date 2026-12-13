@@ -16,7 +16,7 @@ Native Android calculator built with Kotlin and Jetpack Compose.
 - Memory actions (M+, MR, MC), answer reuse and haptic feedback
 - Automatic light/dark theme following Android system appearance
 - English, left-to-right interface
-- Samsung One UI-style compact calculator: circular raised keys, teal accent, toolbar glyphs and a scientific panel that hosts memory and DEG/RAD controls
+- One UI-style compact calculator in black, white and neon green: soft 3D silicone keycaps, quick press springs, toolbar glyphs and a scientific panel that hosts memory and DEG/RAD controls
 
 ## Stack
 Kotlin, Android Gradle Plugin 9.5.0, Jetpack Compose BOM 2026.12.00, Material 3, MVVM-style state holder, isolated expression evaluator, Gradle Kotlin DSL and JUnit.
