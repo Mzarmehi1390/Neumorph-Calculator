@@ -104,22 +104,6 @@ fun CalculatorScreen(
                         .weight(1f)
                 )
 
-                CalculatorTopBar(
-                    scientific = state.scientific,
-                    onHistory = onOpenHistory,
-                    onConverter = onOpenConverter,
-                    onToggleScientific = { onPress("SCI") }
-                )
-
-                Box(
-                    Modifier
-                        .padding(horizontal = 20.dp)
-                        .fillMaxWidth()
-                        .height(dividerSpace)
-                        .background(palette.divider)
-                )
-                Spacer(Modifier.height(6.dp))
-
                 AnimatedVisibility(
                     visible = state.scientific,
                     enter = fadeIn(tween(200)) + scaleIn(
@@ -142,6 +126,22 @@ fun CalculatorScreen(
                         Spacer(Modifier.height(6.dp))
                     }
                 }
+
+                CalculatorTopBar(
+                    scientific = state.scientific,
+                    onHistory = onOpenHistory,
+                    onConverter = onOpenConverter,
+                    onToggleScientific = { onPress("SCI") }
+                )
+
+                Box(
+                    Modifier
+                        .padding(horizontal = 20.dp)
+                        .fillMaxWidth()
+                        .height(dividerSpace)
+                        .background(palette.divider)
+                )
+                Spacer(Modifier.height(6.dp))
 
                 Keypad(
                     keySize = keySize,
