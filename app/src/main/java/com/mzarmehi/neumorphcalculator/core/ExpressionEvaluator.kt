@@ -146,6 +146,24 @@ class ExpressionEvaluator {
                 if (dots > 1) fail("عدد نامعتبر است")
                 i++
             }
+
+            // Consume scientific notation only when at least one exponent digit
+            // follows, preserving implicit multiplication by Euler's constant: 2e.
+            if (i < input.length && (input[i] == 'e' || input[i] == 'E')) {
+                val marker = i
+                var exponentIndex = i + 1
+                if (exponentIndex < input.length &&
+                    (input[exponentIndex] == '+' || input[exponentIndex] == '-')
+                ) {
+                    exponentIndex++
+                }
+                val exponentDigitsStart = exponentIndex
+                while (exponentIndex < input.length && input[exponentIndex].isDigit()) {
+                    exponentIndex++
+                }
+                i = if (exponentIndex > exponentDigitsStart) exponentIndex else marker
+            }
+
             return input.substring(start, i).toDoubleOrNull() ?: fail("عدد نامعتبر است")
         }
 
