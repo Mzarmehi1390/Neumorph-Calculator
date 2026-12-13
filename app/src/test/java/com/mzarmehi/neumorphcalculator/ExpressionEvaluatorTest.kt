@@ -45,8 +45,47 @@ class ExpressionEvaluatorTest {
         assertEquals(1.0, evaluator.evaluate("sin(90)"), .000001)
     }
 
+    @Test fun radianTrig() {
+        assertEquals(1.0, evaluator.evaluate("sin(pi/2)", degrees = false), .000001)
+    }
+
+    @Test fun inverseTrigReturnsSelectedAngleUnit() {
+        assertEquals(90.0, evaluator.evaluate("asin(1)"), .000001)
+        assertEquals(Math.PI / 2.0, evaluator.evaluate("asin(1)", degrees = false), .000001)
+    }
+
+    @Test fun scientificFunctionsCanBeNested() {
+        assertEquals(6.0, evaluator.evaluate("sqrt(abs(-9))+log(100)+ln(e)"), .000001)
+    }
+
     @Test fun unicodeMinusAccepted() {
         assertEquals(5.0, evaluator.evaluate("8−3"), .000001)
+    }
+
+    @Test fun persianAndArabicDigitsAreAccepted() {
+        assertEquals(15.0, evaluator.evaluate("۱۲+۳"), .000001)
+        assertEquals(14.0, evaluator.evaluate("١٢٫٥+١٫٥"), .000001)
+    }
+
+    @Test fun verySmallFiniteResultsAreNotRoundedToZero() {
+        assertEquals(1e-15, evaluator.evaluate("1/1000000000000000"), 1e-20)
+    }
+
+    @Test fun veryLargeFiniteResultsRemainFinite() {
+        assertEquals(1e300, evaluator.evaluate("10^300"), 1e285)
+    }
+
+    @Test fun tangentAtVerticalAsymptoteIsRejected() {
+        assertThrows(ArithmeticException::class.java) { evaluator.evaluate("tan(90)") }
+    }
+
+    @Test fun invalidScientificDomainsAreRejected() {
+        assertThrows(ArithmeticException::class.java) { evaluator.evaluate("sqrt(-1)") }
+        assertThrows(ArithmeticException::class.java) { evaluator.evaluate("ln(0)") }
+    }
+
+    @Test fun overflowIsRejected() {
+        assertThrows(ArithmeticException::class.java) { evaluator.evaluate("10^400") }
     }
 
     @Test fun divisionByZeroRejected() {
