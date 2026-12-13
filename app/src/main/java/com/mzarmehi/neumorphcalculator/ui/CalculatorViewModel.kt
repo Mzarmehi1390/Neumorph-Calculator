@@ -58,7 +58,7 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
             ?: return
         val updatedMemory = (s.memory ?: 0.0) + currentValue
         if (!updatedMemory.isFinite()) {
-            _state.value = s.copy(error = "مقدار حافظه خارج از محدوده است")
+            _state.value = s.copy(error = "Memory value is out of range")
             return
         }
         store.writeMemory(updatedMemory)
@@ -95,7 +95,7 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
                 history = store.read()
             )
         }.onFailure {
-            _state.value = s.copy(error = it.message ?: "عبارت نامعتبر است")
+            _state.value = s.copy(error = it.message ?: "Invalid expression")
         }
     }
 
