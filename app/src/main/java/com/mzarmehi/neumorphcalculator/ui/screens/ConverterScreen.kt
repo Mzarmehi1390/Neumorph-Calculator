@@ -51,7 +51,7 @@ fun ConverterScreen(modifier: Modifier = Modifier) {
         to = units.getOrElse(1) { units.first() }
     }
 
-    val parsedAmount = normalizeAmount(amount).toDoubleOrNull()
+    val parsedAmount = amount.trim().replace(',', '.').toDoubleOrNull()
     val result = parsedAmount
         ?.takeIf(Double::isFinite)
         ?.let { value -> runCatching { UnitConverter.convert(value, category, from, to) }.getOrNull() }
@@ -60,8 +60,8 @@ fun ConverterScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("تبدیل واحد", style = MaterialTheme.typography.headlineSmall)
-        Text("دسته‌بندی", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Unit converter", style = MaterialTheme.typography.headlineSmall)
+        Text("Category", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -78,17 +78,17 @@ fun ConverterScreen(modifier: Modifier = Modifier) {
         OutlinedTextField(
             value = amount,
             onValueChange = { amount = it },
-            label = { Text("مقدار") },
+            label = { Text("Amount") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        UnitDropdown("از", from, units) { from = it }
-        UnitDropdown("به", to, units) { to = it }
+        UnitDropdown("From", from, units) { from = it }
+        UnitDropdown("To", to, units) { to = it }
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("نتیجه", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Result", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     result?.let { formatter.format(it) } ?: "—",
                     style = MaterialTheme.typography.headlineMedium,
@@ -96,25 +96,12 @@ fun ConverterScreen(modifier: Modifier = Modifier) {
                 )
                 if (amount.isNotBlank() && result == null) {
                     Text(
-                        "مقدار واردشده معتبر نیست یا خارج از محدوده است",
+                        "Enter a valid value within the supported range.",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
-        }
-    }
-}
-
-private fun normalizeAmount(input: String): String = buildString(input.length) {
-    input.forEach { character ->
-        when (character) {
-            in '۰'..'۹' -> append('0' + (character - '۰'))
-            in '٠'..'٩' -> append('0' + (character - '٠'))
-            '٫', ',' -> append('.')
-            '٬', ' ' -> Unit
-            '−', '–' -> append('-')
-            else -> append(character)
         }
     }
 }
