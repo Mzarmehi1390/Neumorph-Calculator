@@ -4,7 +4,7 @@ import kotlin.math.*
 
 class ExpressionEvaluator {
     fun evaluate(source: String, degrees: Boolean = true): Double {
-        val normalized = source
+        val normalized = normalizeInput(source)
             .replace("×", "*")
             .replace("÷", "/")
             .replace("−", "-")
@@ -12,7 +12,19 @@ class ExpressionEvaluator {
         val result = parser.expression()
         parser.expectEnd()
         if (!result.isFinite()) throw ArithmeticException("نتیجه خارج از محدوده است")
-        return if (abs(result) < 1e-12) 0.0 else result
+        return if (result == 0.0) 0.0 else result
+    }
+
+    private fun normalizeInput(source: String): String = buildString(source.length) {
+        source.forEach { character ->
+            when (character) {
+                in '۰'..'۹' -> append(('0'.code + (character - '۰')).toChar())
+                in '٠'..'٩' -> append(('0'.code + (character - '٠')).toChar())
+                '٫' -> append('.')
+                '٬', '،' -> Unit
+                else -> append(character)
+            }
+        }
     }
 
     private class Parser(private val input: String, private val degrees: Boolean) {
@@ -95,7 +107,7 @@ class ExpressionEvaluator {
             return when (name) {
                 "sin" -> sin(radians)
                 "cos" -> cos(radians)
-                "tan" -> tan(radians)
+                "tan" -> tangent(radians)
                 "asin" -> angle(asin(argument))
                 "acos" -> angle(acos(argument))
                 "atan" -> angle(atan(argument))
@@ -108,6 +120,14 @@ class ExpressionEvaluator {
                 "round" -> round(argument)
                 else -> fail("تابع ناشناخته: $name")
             }
+        }
+
+        private fun tangent(radians: Double): Double {
+            val cosine = cos(radians)
+            if (abs(cosine) < 1e-12) {
+                throw ArithmeticException("تانژانت در این زاویه تعریف نشده است")
+            }
+            return sin(radians) / cosine
         }
 
         private fun startsImplicitFactor(): Boolean {
