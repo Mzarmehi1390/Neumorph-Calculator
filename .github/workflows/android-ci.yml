@@ -18,6 +18,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
       - name: Install Android 37.1 platform
         run: sdkmanager --install "platforms;android-37.1"
       - name: Setup Gradle
