@@ -1,5 +1,7 @@
 package com.mzarmehi.neumorphcalculator.ui
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,25 +26,31 @@ fun CalculatorApp(vm: CalculatorViewModel = viewModel()) {
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        when (page) {
-            "history" -> HistoryScreen(
-                history = state.history,
-                onSelect = { entry ->
-                    vm.useHistory(entry)
-                    page = "calc"
-                },
-                onClear = vm::clearHistory,
-                onBack = { page = "calc" }
-            )
+        Crossfade(
+            targetState = page,
+            animationSpec = tween(200),
+            label = "calculator-page"
+        ) { current ->
+            when (current) {
+                "history" -> HistoryScreen(
+                    history = state.history,
+                    onSelect = { entry ->
+                        vm.useHistory(entry)
+                        page = "calc"
+                    },
+                    onClear = vm::clearHistory,
+                    onBack = { page = "calc" }
+                )
 
-            "convert" -> ConverterScreen(onBack = { page = "calc" })
+                "convert" -> ConverterScreen(onBack = { page = "calc" })
 
-            else -> CalculatorScreen(
-                state = state,
-                onPress = vm::press,
-                onOpenHistory = { page = "history" },
-                onOpenConverter = { page = "convert" }
-            )
+                else -> CalculatorScreen(
+                    state = state,
+                    onPress = vm::press,
+                    onOpenHistory = { page = "history" },
+                    onOpenConverter = { page = "convert" }
+                )
+            }
         }
     }
 }

@@ -10,8 +10,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * Extra colours used by the calculator surfaces. Material 3 does not model the
- * soft, tinted keycaps that Samsung's calculator uses, so they live here.
+ * Colours sampled from the Samsung Calculator surface: the pale blue-grey
+ * canvas, the tinted keycaps and the teal/red accents. The extra highlight
+ * colour is only used to paint the soft neumorphic light edge.
  */
 data class CalcPalette(
     val background: Color,
@@ -26,39 +27,42 @@ data class CalcPalette(
     val onAccent: Color,
     val danger: Color,
     val divider: Color,
-    val shadow: Color
+    val shadow: Color,
+    val highlight: Color
 )
 
 val LightCalcPalette = CalcPalette(
     background = Color(0xFFEDF1F4),
-    keyTop = Color(0xFFE4EFF6),
-    keyBottom = Color(0xFFD2E1EB),
-    keyPressedTop = Color(0xFFD4E5F0),
-    keyPressedBottom = Color(0xFFC4D8E5),
-    text = Color(0xFF15455C),
-    muted = Color(0xFF5F7B8B),
-    accent = Color(0xFF2E97BA),
-    accentSoft = Color(0xFFD5E9F2),
+    keyTop = Color(0xFFE0EBF3),
+    keyBottom = Color(0xFFD5E3EC),
+    keyPressedTop = Color(0xFFD3E2EC),
+    keyPressedBottom = Color(0xFFC9DAE5),
+    text = Color(0xFF1E4F68),
+    muted = Color(0xFF5E7A8A),
+    accent = Color(0xFF309BBF),
+    accentSoft = Color(0xFFD6E9F1),
     onAccent = Color(0xFFFFFFFF),
-    danger = Color(0xFFB6423A),
-    divider = Color(0xFFD9E3E9),
-    shadow = Color(0xFF17465D)
+    danger = Color(0xFFB6413A),
+    divider = Color(0xFFD7E1E7),
+    shadow = Color(0xFF6E8798),
+    highlight = Color(0xFFFFFFFF)
 )
 
 val DarkCalcPalette = CalcPalette(
-    background = Color(0xFF0F1418),
-    keyTop = Color(0xFF242F36),
-    keyBottom = Color(0xFF1B242A),
-    keyPressedTop = Color(0xFF2D3A42),
-    keyPressedBottom = Color(0xFF233137),
-    text = Color(0xFFDCEAF2),
+    background = Color(0xFF10151A),
+    keyTop = Color(0xFF232E35),
+    keyBottom = Color(0xFF1B252B),
+    keyPressedTop = Color(0xFF2A363D),
+    keyPressedBottom = Color(0xFF223037),
+    text = Color(0xFFDCEBF3),
     muted = Color(0xFF93A9B6),
-    accent = Color(0xFF4FB3D1),
+    accent = Color(0xFF55BBD8),
     accentSoft = Color(0xFF1D3945),
     onAccent = Color(0xFF052430),
     danger = Color(0xFFFF8A7E),
-    divider = Color(0xFF263239),
-    shadow = Color(0xFF000000)
+    divider = Color(0xFF27333A),
+    shadow = Color(0xFF000000),
+    highlight = Color(0xFF41525C)
 )
 
 val LocalCalcPalette = staticCompositionLocalOf { LightCalcPalette }

@@ -1,6 +1,18 @@
 package com.mzarmehi.neumorphcalculator.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,6 +68,8 @@ fun CalculatorScreen(
     val haptic = LocalHapticFeedback.current
     val palette = LocalCalcPalette.current
     val gap = 12.dp
+    val utilityHeight = 40.dp
+    val dividerSpace = 1.dp
 
     Column(
         modifier = modifier
@@ -63,24 +77,21 @@ fun CalculatorScreen(
             .windowInsetsPadding(WindowInsets.statusBars)
             .navigationBarsPadding()
     ) {
-        CalculatorTopBar(
-            scientific = state.scientific,
-            onHistory = onOpenHistory,
-            onConverter = onOpenConverter,
-            onToggleScientific = { onPress("SCI") }
-        )
-
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
         ) {
-            val sciKey = minOf((maxWidth - 32.dp - gap * 5) / 6f, 46.dp)
-            val sciBlock = if (state.scientific) sciKey * 3 + gap * 2 + 8.dp else 0.dp
-            val keyByWidth = (maxWidth - 32.dp - gap * 3) / 4f
-            val keyByHeight =
-                (maxHeight - 100.dp - sciBlock - gap * 6 - 8.dp) / 5f
-            val keySize = minOf(keyByWidth, keyByHeight).coerceAtLeast(38.dp)
+            val contentWidth = minOf(maxWidth, 560.dp)
+            val sciKey = minOf((contentWidth - 32.dp - gap * 5) / 6f, 44.dp)
+            val sciBlock = if (state.scientific) sciKey * 3 + gap * 2 else 0.dp
+            val sciOuter = if (state.scientific) 6.dp else 0.dp
+            val displayMin = if (maxHeight < 520.dp) 56.dp else 96.dp
+            val reserved = displayMin + utilityHeight + dividerSpace +
+                6.dp + sciOuter + sciBlock + 8.dp + gap * 4
+            val keyByWidth = (contentWidth - 32.dp - gap * 3) / 4f
+            val keyByHeight = (maxHeight - reserved) / 5f
+            val keySize = minOf(keyByWidth, keyByHeight).coerceAtLeast(30.dp)
             val keyText = (keySize.value * 0.40f).sp
             val parenText = (keySize.value * 0.32f).sp
 
@@ -93,18 +104,43 @@ fun CalculatorScreen(
                         .weight(1f)
                 )
 
-                if (state.scientific) {
-                    ScientificPad(
-                        state = state,
-                        palette = palette,
-                        keySize = sciKey,
-                        gap = gap,
-                        onKey = { key ->
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onPress(key)
-                        }
-                    )
-                    Spacer(Modifier.height(8.dp))
+                CalculatorTopBar(
+                    scientific = state.scientific,
+                    onHistory = onOpenHistory,
+                    onConverter = onOpenConverter,
+                    onToggleScientific = { onPress("SCI") }
+                )
+
+                Box(
+                    Modifier
+                        .padding(horizontal = 20.dp)
+                        .fillMaxWidth()
+                        .height(dividerSpace)
+                        .background(palette.divider)
+                )
+                Spacer(Modifier.height(6.dp))
+
+                AnimatedVisibility(
+                    visible = state.scientific,
+                    enter = fadeIn(tween(200)) + scaleIn(
+                        initialScale = 0.94f,
+                        animationSpec = tween(200)
+                    ),
+                    exit = ExitTransition.None
+                ) {
+                    Column {
+                        ScientificPad(
+                            state = state,
+                            palette = palette,
+                            keySize = sciKey,
+                            gap = gap,
+                            onKey = { key ->
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onPress(key)
+                            }
+                        )
+                        Spacer(Modifier.height(6.dp))
+                    }
                 }
 
                 Keypad(
@@ -135,7 +171,7 @@ private fun DisplayArea(
     }
 
     Column(
-        modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp),
+        modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.Bottom
     ) {
@@ -161,17 +197,32 @@ private fun DisplayArea(
             overflow = TextOverflow.Ellipsis
         )
         Spacer(Modifier.height(4.dp))
-        Text(
-            text = state.preview,
+
+        AnimatedContent(
+            targetState = state.preview,
+            transitionSpec = {
+                (fadeIn(animationSpec = tween(180)) + slideInVertically { it / 3 })
+                    .togetherWith(
+                        fadeOut(animationSpec = tween(120)) + slideOutVertically { -it / 3 }
+                    )
+            },
+            contentAlignment = Alignment.CenterEnd,
             modifier = Modifier.fillMaxWidth(),
-            color = palette.text,
-            fontSize = resultFontSize(state.preview),
-            fontWeight = FontWeight.Light,
-            textAlign = TextAlign.End,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis
-        )
+            label = "calculator-result"
+        ) { value ->
+            Text(
+                text = value,
+                modifier = Modifier.fillMaxWidth(),
+                color = palette.text,
+                fontSize = resultFontSize(value),
+                fontWeight = FontWeight.Light,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
         state.error?.let { message ->
             Spacer(Modifier.height(4.dp))
             Text(
@@ -191,7 +242,8 @@ private fun resultFontSize(value: String): TextUnit = when {
     value.length <= 9 -> 58.sp
     value.length <= 12 -> 48.sp
     value.length <= 16 -> 40.sp
-    else -> 32.sp
+    value.length <= 21 -> 34.sp
+    else -> 28.sp
 }
 
 @Composable
