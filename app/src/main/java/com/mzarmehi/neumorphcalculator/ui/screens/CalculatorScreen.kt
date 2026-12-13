@@ -35,8 +35,8 @@ fun CalculatorScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(
             Modifier.fillMaxWidth(),
@@ -45,10 +45,10 @@ fun CalculatorScreen(
         ) {
             Text(
                 "Calculator",
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 AssistChip(
                     onClick = { onPress("SCI") },
                     label = { Text(if (state.scientific) "Scientific" else "Basic") }
@@ -60,33 +60,11 @@ fun CalculatorScreen(
             }
         }
 
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            listOf("MC", "MR", "M+", "ANS", "DEL").forEach { key ->
-                Text(
-                    key,
-                    Modifier
-                        .clip(CircleShape)
-                        .clickable {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onPress(key)
-                        }
-                        .padding(horizontal = 7.dp, vertical = 5.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-
         Column(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(bottom = 4.dp),
+                .padding(bottom = 2.dp),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.Bottom
         ) {
@@ -98,7 +76,7 @@ fun CalculatorScreen(
                     textAlign = TextAlign.End,
                     style = MaterialTheme.typography.labelMedium
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(3.dp))
             }
             Text(
                 state.expression.ifEmpty { " " },
@@ -108,7 +86,7 @@ fun CalculatorScreen(
                 textAlign = TextAlign.End,
                 maxLines = 2
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(2.dp))
             AnimatedContent(state.preview, label = "calculator-result") {
                 Text(
                     it,
@@ -131,6 +109,30 @@ fun CalculatorScreen(
             }
         }
 
+        Row(
+            Modifier.fillMaxWidth().height(38.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            listOf("MC", "MR", "M+", "ANS", "DEL").forEach { key ->
+                Text(
+                    key,
+                    Modifier
+                        .clip(CircleShape)
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onPress(key)
+                        }
+                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
         if (state.scientific) {
             listOf(
                 listOf("sin(", "cos(", "tan(", "log(", "ln(", "sqrt("),
@@ -138,13 +140,13 @@ fun CalculatorScreen(
             ).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     row.forEach { label ->
                         val key = if (label == "π") "pi" else label
                         NeumorphicKey(
                             label,
-                            Modifier.weight(1f).height(42.dp),
+                            Modifier.weight(1f).height(38.dp),
                             secondary = true
                         ) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -166,7 +168,7 @@ fun CalculatorScreen(
         rows.forEach { row ->
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 row.forEach { key ->
                     NeumorphicKey(
