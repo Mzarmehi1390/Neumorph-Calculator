@@ -54,11 +54,15 @@ class CalculatorViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun rememberCurrentResult() {
         val s = _state.value
-        val value = runCatching { evaluator.evaluate(s.expression, s.degrees) }.getOrNull()
+        val currentValue = runCatching { evaluator.evaluate(s.expression, s.degrees) }.getOrNull()
             ?: return
-        if (!value.isFinite()) return
-        store.writeMemory(value)
-        _state.value = s.copy(memory = value, error = null)
+        val updatedMemory = (s.memory ?: 0.0) + currentValue
+        if (!updatedMemory.isFinite()) {
+            _state.value = s.copy(error = "مقدار حافظه خارج از محدوده است")
+            return
+        }
+        store.writeMemory(updatedMemory)
+        _state.value = s.copy(memory = updatedMemory, error = null)
     }
 
     private fun appendStoredValue(value: String) {
