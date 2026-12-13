@@ -29,6 +29,13 @@ class ExpressionEvaluatorTest {
         assertEquals(.25, evaluator.evaluate("2^-2"), .000001)
     }
 
+    @Test fun scientificNotationIsSupportedWithoutBreakingEulerConstant() {
+        assertEquals(1e-15, evaluator.evaluate("1e-15"), 1e-20)
+        assertEquals(2000.0, evaluator.evaluate("2e3"), .000001)
+        assertEquals(150.0, evaluator.evaluate("1.5E+2"), .000001)
+        assertEquals(2.0 * Math.E, evaluator.evaluate("2e"), .000001)
+    }
+
     @Test fun implicitMultiplicationWithParentheses() {
         assertEquals(14.0, evaluator.evaluate("2(3+4)"), .000001)
     }
