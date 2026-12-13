@@ -4,7 +4,7 @@ plugins {
 }
 android {
     namespace = "com.mzarmehi.neumorphcalculator"
-    compileSdk = 36
+    compileSdk = 37
     defaultConfig {
         applicationId = "com.mzarmehi.neumorphcalculator"
         minSdk = 26
