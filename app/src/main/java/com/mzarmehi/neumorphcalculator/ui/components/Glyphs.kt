@@ -23,7 +23,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -62,35 +61,14 @@ fun GlyphButton(
         modifier = modifier
             .size(40.dp)
             .graphicsLayer {
-                scaleX = 1f + 0.015f * press
-                scaleY = 1f - 0.05f * press
+                scaleX = 1f + 0.012f * press
+                scaleY = 1f - 0.04f * press
             }
             .drawBehind {
-                val radius = size.minDimension / 2f - 1.dp.toPx()
-                val spread = (3.2f - 1.7f * press).dp.toPx()
-                val offset = (2.2f - 1.2f * press).dp.toPx()
-                softCircle(
-                    center = center + Offset(-offset, -offset),
-                    radius = radius,
-                    spread = spread,
-                    color = palette.highlight.copy(alpha = 0.55f - 0.25f * press)
-                )
-                softCircle(
-                    center = center + Offset(offset, offset),
-                    radius = radius,
-                    spread = spread,
-                    color = palette.shadow.copy(alpha = 0.38f - 0.14f * press)
-                )
-                drawCircle(
-                    brush = Brush.verticalGradient(
-                        listOf(palette.keyTop, palette.keyBottom)
-                    ),
-                    radius = radius
-                )
                 if (press > 0.01f) {
                     drawCircle(
-                        color = palette.accent.copy(alpha = 0.16f * press),
-                        radius = radius
+                        color = palette.accent.copy(alpha = 0.13f * press),
+                        radius = size.minDimension / 2f * (0.92f + 0.10f * press)
                     )
                 }
             }

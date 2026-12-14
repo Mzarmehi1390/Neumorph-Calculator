@@ -20,14 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
@@ -38,10 +35,10 @@ import com.mzarmehi.neumorphcalculator.ui.theme.LocalCalcPalette
 enum class KeyStyle { Standard, Danger, Equals, Function }
 
 /**
- * A soft, three-dimensional keycap. The face is a vertical gradient over two
- * radial shadows, with a light rim on the top-left and a dark rim on the
- * bottom-right. Pressing squashes the cap like a silicone button: it reacts in
- * ~70 ms, loses its depth and blooms a small neon halo.
+ * A restrained neumorphic keycap: a soft gradient face over a single, very
+ * light shadow. Pressing squashes the cap like silicone in ~70 ms and lets a
+ * quiet neon halo spread out behind it, so the depth appears on touch instead
+ * of cluttering the resting screen.
  */
 @Composable
 fun CalculatorKey(
@@ -72,16 +69,16 @@ fun CalculatorKey(
     val face = when (style) {
         KeyStyle.Equals -> lerp(palette.accent, Color.White, 0.10f) to
             lerp(palette.accent, Color.Black, 0.18f)
-        KeyStyle.Danger -> lerp(palette.keyTop, palette.danger, 0.12f) to
-            lerp(palette.keyBottom, palette.danger, 0.09f)
+        KeyStyle.Danger -> lerp(palette.keyTop, palette.danger, 0.10f) to
+            lerp(palette.keyBottom, palette.danger, 0.08f)
         else -> palette.keyTop to palette.keyBottom
     }
     val top = when (style) {
-        KeyStyle.Equals, KeyStyle.Danger -> lerp(face.first, Color.Black, 0.12f * press)
+        KeyStyle.Equals, KeyStyle.Danger -> lerp(face.first, Color.Black, 0.10f * press)
         else -> lerp(face.first, palette.keyPressedTop, press)
     }
     val bottom = when (style) {
-        KeyStyle.Equals, KeyStyle.Danger -> lerp(face.second, Color.Black, 0.14f * press)
+        KeyStyle.Equals, KeyStyle.Danger -> lerp(face.second, Color.Black, 0.12f * press)
         else -> lerp(face.second, palette.keyPressedBottom, press)
     }
     val fill = Brush.verticalGradient(listOf(top, bottom))
@@ -97,79 +94,32 @@ fun CalculatorKey(
     Box(
         modifier = modifier
             .graphicsLayer {
-                scaleX = 1f + 0.02f * press
-                scaleY = 1f - 0.055f * press
-                translationY = 0.6.dp.toPx() * press
+                scaleX = 1f + 0.018f * press
+                scaleY = 1f - 0.05f * press
+                translationY = 0.4.dp.toPx() * press
             }
             .drawBehind {
                 val radius = size.minDimension / 2f
-                val spread = lerpDp(7f, 2.5f, press).dp.toPx()
-                val offset = lerpDp(4f, 1f, press).dp.toPx()
+                val shadowSpread = (1.8f + 2.6f * press).dp.toPx()
+                val shadowOffset = (0.8f + 0.7f * press).dp.toPx()
 
+                softCircle(
+                    center = center + Offset(0f, shadowOffset),
+                    radius = radius * 0.97f,
+                    spread = shadowSpread,
+                    color = palette.shadow.copy(alpha = 0.16f + 0.07f * press)
+                )
                 if (press > 0.01f) {
                     softCircle(
                         center = center,
                         radius = radius,
-                        spread = spread * 2.4f,
-                        color = glowColor.copy(alpha = 0.30f * press)
+                        spread = (7f * press).dp.toPx(),
+                        color = glowColor.copy(alpha = 0.16f * press)
                     )
                 }
-                softCircle(
-                    center = center + Offset(0f, offset * 1.6f),
-                    radius = radius * 0.94f,
-                    spread = spread * 1.5f,
-                    color = palette.shadow.copy(alpha = 0.20f)
-                )
-                softCircle(
-                    center = center + Offset(-offset, -offset),
-                    radius = radius,
-                    spread = spread,
-                    color = palette.highlight.copy(alpha = 0.70f - 0.40f * press)
-                )
-                softCircle(
-                    center = center + Offset(offset, offset),
-                    radius = radius,
-                    spread = spread,
-                    color = palette.shadow.copy(alpha = 0.46f - 0.20f * press)
-                )
             }
             .background(fill, CircleShape)
             .clip(CircleShape)
-            .drawWithContent {
-                drawContent()
-                val inset = 1.dp.toPx()
-                val rimSize = Size(size.width - inset * 2f, size.height - inset * 2f)
-                val stroke = Stroke(width = 1.1.dp.toPx())
-                drawArc(
-                    color = palette.highlight.copy(alpha = 0.55f - 0.30f * press),
-                    startAngle = 190f,
-                    sweepAngle = 115f,
-                    useCenter = false,
-                    topLeft = Offset(inset, inset),
-                    size = rimSize,
-                    style = stroke
-                )
-                drawArc(
-                    color = palette.shadow.copy(alpha = 0.16f + 0.16f * press),
-                    startAngle = 5f,
-                    sweepAngle = 150f,
-                    useCenter = false,
-                    topLeft = Offset(inset, inset),
-                    size = rimSize,
-                    style = stroke
-                )
-                if (press > 0.01f) {
-                    drawArc(
-                        color = palette.shadow.copy(alpha = 0.22f * press),
-                        startAngle = 185f,
-                        sweepAngle = 140f,
-                        useCenter = false,
-                        topLeft = Offset(inset, inset),
-                        size = rimSize,
-                        style = stroke
-                    )
-                }
-            }
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -192,6 +142,3 @@ fun CalculatorKey(
         }
     }
 }
-
-private fun lerpDp(start: Float, stop: Float, fraction: Float): Float =
-    start + (stop - start) * fraction
