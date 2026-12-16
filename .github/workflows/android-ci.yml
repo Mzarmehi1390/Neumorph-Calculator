@@ -4,6 +4,7 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -28,9 +29,21 @@ jobs:
           gradle-version: '9.6.0'
       - name: Unit tests
         run: gradle testDebugUnitTest
-      - name: Debug APK
+      - name: Build debug APK
         run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Build release APK
+        run: gradle assembleRelease
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
         with:
           name: neumorph-calculator-debug
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload unsigned release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: neumorph-calculator-release-unsigned
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
