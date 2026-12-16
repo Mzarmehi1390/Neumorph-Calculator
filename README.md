@@ -28,3 +28,9 @@ gradle assembleRelease
 ```
 
 GitHub Actions runs unit tests and builds both APK variants. The debug APK is installable for testing. The release APK produced by CI is unsigned and must be signed with the app owner's release key before public distribution.
+
+## Release checklist
+1. Run the GitHub Actions workflow and confirm unit tests plus both APK build variants pass.
+2. Install and exercise the debug APK on a physical Android device.
+3. Sign the release APK with the project's private release keystore before publishing it.
+4. Keep the keystore and signing credentials out of the repository.
